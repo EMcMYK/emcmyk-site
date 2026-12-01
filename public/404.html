@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>404 | emcmyk.fyi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Source+Code+Pro:wght@300;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: the terminal just crashed, and it's being a good sport about it
+   IDEA: a segfault screen: the shell tries to cd to your address, fails, and dumps core
+   PICTURE: a huge glitching Colossal 404 that tears in red and green, over a hex dump of the address you asked for
+   COLOR and TYPE: same as the site (Tandy Terminal amber on Screentime, or the visitor's saved theme); Major Mono Display + Source Code Pro
+   LAYOUT: logo top left, crash box centered, one screen tall, prompt at the bottom */
+:root{
+  color-scheme:dark;
+  --fg:#FFB200; --bg:#232222;
+  --dim:color-mix(in srgb,var(--fg) 58%,transparent);
+  --faint:color-mix(in srgb,var(--fg) 32%,transparent);
+  --glow:color-mix(in srgb,var(--fg) 35%,transparent);
+  --fringe:-1.4px 0 rgba(255,40,40,.55),1.4px 0 rgba(40,255,90,.45),0 0 6px var(--glow);
+  --mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:300 clamp(14px,1.2vw,17px)/1.5 var(--mono);
+  text-shadow:var(--fringe);overflow-x:clip;letter-spacing:.02em}
+a{color:inherit}
+button{font:inherit;color:inherit;text-shadow:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+.screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(14px,2.6vw,40px) clamp(16px,2.2vw,32px)}
+.logo{font:400 clamp(30px,3.4vw,48px)/1 "Major Mono Display",var(--mono);margin:0;letter-spacing:.02em;text-decoration:none;display:inline-block}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding-block:clamp(10px,3vh,40px)}
+fieldset{width:min(100%,72ch);border:1.5px solid var(--fg);margin:0;padding:clamp(12px,2vw,26px) clamp(12px,3vw,40px) clamp(12px,2vw,24px);
+  box-shadow:0 0 10px color-mix(in srgb,var(--fg) 18%,transparent),inset 0 0 10px color-mix(in srgb,var(--fg) 8%,transparent);
+  animation:shake .5s steps(2) 1}
+legend{font-weight:600;font-size:1.3em;padding:0 .3em;margin-left:-.2em;line-height:1}
+p{margin:0}
+.ln{display:flex;gap:.6ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ps{flex:none}
+.dim{color:var(--dim)}
+.err{margin:.1em 0 .6em;overflow-wrap:anywhere}
+
+/* the big glitching 404: three copies of the art, the red and green ones tear in slices */
+.g{position:relative;margin:.4em 0 .8em;line-height:1.02;user-select:none}
+.g pre{margin:0;font:inherit;white-space:pre;overflow:hidden}
+.g .l1,.g .l2{position:absolute;inset:0;text-shadow:none;pointer-events:none}
+.g .l1{color:#ff4a4a;mix-blend-mode:screen;animation:t1 3.2s steps(1) infinite}
+.g .l2{color:#45ff8a;mix-blend-mode:screen;animation:t2 2.7s steps(1) infinite}
+.g .main{animation:jit 4.1s steps(1) infinite}
+@keyframes t1{
+  0%,100%{clip-path:inset(100% 0 0 0);transform:none}
+  8%{clip-path:inset(12% 0 70% 0);transform:translate(-6px,0)}
+  10%{clip-path:inset(55% 0 20% 0);transform:translate(5px,0)}
+  12%{clip-path:inset(100% 0 0 0)}
+  47%{clip-path:inset(30% 0 52% 0);transform:translate(-9px,0)}
+  49%{clip-path:inset(100% 0 0 0)}
+  80%{clip-path:inset(72% 0 6% 0);transform:translate(7px,0)}
+  82%{clip-path:inset(100% 0 0 0)}}
+@keyframes t2{
+  0%,100%{clip-path:inset(100% 0 0 0);transform:none}
+  15%{clip-path:inset(40% 0 38% 0);transform:translate(7px,0)}
+  17%{clip-path:inset(4% 0 82% 0);transform:translate(-4px,0)}
+  19%{clip-path:inset(100% 0 0 0)}
+  62%{clip-path:inset(60% 0 15% 0);transform:translate(10px,0)}
+  64%{clip-path:inset(100% 0 0 0)}}
+@keyframes jit{0%,100%{transform:none;opacity:1}46%{transform:translate(3px,0) skewX(-4deg)}47%{transform:none}48%{opacity:.6}49%{opacity:1}81%{transform:translate(-2px,0)}82%{transform:none}}
+@keyframes shake{0%{transform:translate(3px,-2px)}50%{transform:translate(-3px,2px)}100%{transform:none}}
+
+pre.dump{margin:.3em 0 .7em;font:inherit;font-size:.82em;line-height:1.35;white-space:pre;overflow:hidden;color:var(--dim)}
+pre.dump b{color:var(--fg);font-weight:600}
+.msg{margin:.2em 0 .7em}
+
+.acts{display:flex;flex-wrap:wrap;gap:.6em 1em;margin:.3em 0 .5em}
+.acts a,.acts button{border:1.5px solid var(--fg);padding:.2em .9em;text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.acts a:hover,.acts a:focus-visible,.acts button:hover,.acts button:focus-visible{background:var(--fg);color:var(--bg);text-shadow:none;outline:none}
+.count{min-height:1.5em;font-size:.88em}
+form{display:flex;align-items:center;gap:.6ch;min-height:44px;margin-top:.3em;border-top:1px dashed var(--faint);padding-top:.4em}
+#in{flex:1;width:100%;background:transparent;border:0;color:var(--fg);font:inherit;font-size:max(16px,1em);
+  text-shadow:inherit;caret-color:var(--fg);padding:0;outline:none;letter-spacing:inherit}
+#in::placeholder{color:var(--faint)}
+#reply{min-height:1.5em;font-size:.9em;white-space:pre-wrap}
+
+.typed{visibility:hidden}
+
+/* CRT overlay, a bit angrier than the main site */
+.crt{position:fixed;inset:0;pointer-events:none;z-index:9}
+.crt::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.3) 0 1px,transparent 1px 3px),
+             repeating-linear-gradient(to right,rgba(255,0,0,.04) 0 1px,rgba(0,255,0,.035) 1px 2px,rgba(0,0,255,.04) 2px 3px);
+  animation:flicker 2.6s steps(1) infinite}
+.crt::after{content:"";position:absolute;left:0;right:0;height:22vh;top:-25vh;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.04) 45%,rgba(255,255,255,.07) 50%,transparent);
+  animation:roll 4.5s linear infinite}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:8;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.5) 100%)}
+@keyframes roll{to{transform:translateY(160vh)}}
+@keyframes flicker{0%{opacity:1}9%{opacity:.8}10%{opacity:1}43%{opacity:.9}44%{opacity:1}71%{opacity:.75}72%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .crt::before,.crt::after,.g .l1,.g .l2,.g .main,fieldset{animation:none}.crt::after,.g .l1,.g .l2{display:none}
+}
+@media (max-height:800px){ .screen{padding:12px 20px} .logo{font-size:30px} pre.dump{display:none} }
+@media (max-width:600px){ body{font-size:14px} fieldset{padding-inline:12px} }
+</style>
+</head>
+<body>
+<div class="screen">
+  <header><a class="logo" href="/" aria-label="emcmyk home">EmcmYk</a></header>
+  <main>
+    <fieldset>
+      <legend>emsh: error 404</legend>
+      <p class="ln"><span class="ps">guest@emcmyk:~$</span><span id="cmd"></span></p>
+      <p class="err" id="err"></p>
+      <div class="g" aria-label="404" role="img">
+        <pre class="main" id="art"></pre><pre class="l1" aria-hidden="true"></pre><pre class="l2" aria-hidden="true"></pre>
+      </div>
+      <p class="typed" id="seg">Segmentation fault (core dumped)</p>
+      <pre class="dump typed" id="dump" aria-hidden="true"></pre>
+      <p class="msg typed" id="msg">That page isn't in this file system. Maybe it moved, maybe it never existed.</p>
+      <div class="acts typed" id="acts">
+        <a href="/" id="home">cd ~</a>
+        <a href="/ascii/">ascii art generator</a>
+      </div>
+      <p class="count dim typed" id="count" aria-live="polite"></p>
+      <form id="form" autocomplete="off" class="typed">
+        <label class="ps" for="in">guest@emcmyk:~$</label>
+        <input id="in" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="try cd ~">
+      </form>
+      <p id="reply" class="dim" aria-live="polite"></p>
+    </fieldset>
+  </main>
+</div>
+<div class="vig"></div><div class="crt"></div>
+
+<script>
+{
+const ART = "    d8888   .d8888b.      d8888\n   d8P888  d88P  Y88b    d8P888\n  d8P 888  888    888   d8P 888\n d8P  888  888    888  d8P  888\nd88   888  888    888 d88   888\n8888888888 888    888 8888888888\n      888  Y88b  d88P       888\n      888   \"Y8888P\"        888";
+const THEMES = { amber: ['#FFB200', '#232222'], green: ['#5fe39a', '#070b08'], ice: ['#86d8ef', '#04121a'] };
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// use the theme the visitor picked on the main site, if any
+try { const t = THEMES[localStorage.getItem('emcmyk-theme')]; if (t) { document.documentElement.style.setProperty('--fg', t[0]); document.documentElement.style.setProperty('--bg', t[1]); } } catch (e) {}
+
+// the address they asked for, shown as text only
+let path = location.pathname || '/';
+try { path = decodeURIComponent(path); } catch (e) {}
+const shown = path.length > 60 ? path.slice(0, 57) + '...' : path;
+
+document.querySelectorAll('.g pre').forEach(p => { p.textContent = ART; });
+// shrink the art if the box is narrow
+// scale the art to fill the box: up to 1.9x on wide screens, smaller on narrow or short ones
+const fit = () => { const g = document.querySelector('.g'), pre = $('art'); g.style.fontSize = '';
+  const w = pre.scrollWidth, h = pre.scrollHeight, box = g.clientWidth;
+  const s = Math.min(1.9, box / w, (innerHeight * 0.21) / h);
+  g.style.fontSize = s.toFixed(3) + 'em'; };
+fit(); addEventListener('resize', fit);
+
+// a hex dump of the missing address, like a real core dump
+const bytes = [...new TextEncoder().encode(path.slice(0, 48))];
+const per = innerWidth < 600 ? 8 : 16; // 8 bytes a row fits a phone
+const rows = [];
+for (let i = 0; i < bytes.length; i += per) {
+  const chunk = bytes.slice(i, i + per);
+  const hex = chunk.map(b => b.toString(16).padStart(2, '0')).join(' ').padEnd(per * 3 - 1);
+  const txt = chunk.map(b => b >= 32 && b < 127 ? String.fromCharCode(b) : '.').join('');
+  rows.push([i.toString(16).padStart(8, '0'), hex, txt]);
+}
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+$('dump').innerHTML = rows.map(([o, h, t]) => `${o}  <b>${esc(h)}</b>  |${esc(t)}|`).join('\n') +
+  `\n${(bytes.length).toString(16).padStart(8, '0')}  <span>-- end of page: nothing here --</span>`;
+
+const sleep = ms => skip || reduce ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+let skip = false;
+addEventListener('keydown', () => { skip = true; }, { capture: true, once: true });
+addEventListener('pointerdown', () => { skip = true; }, { capture: true, once: true });
+
+let timer = null, left = 15;
+const stopCount = () => { if (timer) { clearInterval(timer); timer = null; $('count').textContent = 'staying put. cd ~ whenever you\'re ready.'; } };
+const startCount = () => {
+  if (window.top !== window) return; // don't redirect inside a preview frame
+  const show = () => { $('count').textContent = `returning to ~ in ${left}s. press any key to stay.`; };
+  show();
+  timer = setInterval(() => { left -= 1; if (left <= 0) { clearInterval(timer); location.href = '/'; } else show(); }, 1000);
+  addEventListener('keydown', stopCount, { once: true });
+  addEventListener('pointerdown', e => { if (!e.target.closest('a')) stopCount(); }, { once: true });
+};
+
+(async () => {
+  const cmd = `cd ${shown}`;
+  for (const ch of cmd) { $('cmd').textContent += ch; await sleep(38); }
+  await sleep(250);
+  $('err').textContent = `emsh: cd: ${shown}: No such file or directory`;
+  await sleep(350);
+  for (const id of ['seg', 'dump', 'msg', 'acts', 'count', 'form']) { $(id).classList.remove('typed'); await sleep(id === 'dump' ? 300 : 160); }
+  startCount();
+  if (matchMedia('(pointer: fine)').matches) $('in').focus({ preventScroll: true });
+})();
+
+// a tiny shell, enough to get home
+$('form').addEventListener('submit', e => {
+  e.preventDefault(); stopCount();
+  const c = $('in').value.trim().toLowerCase().replace(/\s+/g, ' '); $('in').value = '';
+  const say = s => { $('reply').textContent = s; };
+  if (!c) return;
+  if (/^(cd|cd ~|cd ~\/|cd \/|home|exit|logout|cd \.\.)$/.test(c)) { say('ok. heading home...'); setTimeout(() => location.href = '/', 400); return; }
+  if (/^(ascii|open ascii|cd ascii|cd \/ascii)$/.test(c)) { setTimeout(() => location.href = '/ascii/', 200); return; }
+  if (c === 'ls' || c === 'ls ~') return say('projects/   blog/   tools/   about   (they live at cd ~)');
+  if (c === 'pwd') return say(path);
+  if (c === 'help') return say('cd ~   ls   pwd   ascii');
+  if (c.startsWith('sudo')) return say('guest is not in the sudoers file. this incident will be reported.');
+  if (c.startsWith('rm')) return say('there is nothing here to remove. that is the whole problem.');
+  if (c === 'whoami') return say('lost. but a guest all the same.');
+  say(`emsh: command not found: ${c.split(' ')[0]}. try cd ~`);
+});
+}
+</script>
+</body>
+</html>
