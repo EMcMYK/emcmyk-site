@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>emcmyk.fyi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Source+Code+Pro:wght@300;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a 1983 terminal you can type into, warm, playful, a little glitchy
+   IDEA: the whole site is a shell session with a tiny file system; projects are folders with READMEs
+   PICTURE: the terminal box booting: Colossal EMcMYK banner, finger ed, tree of the site
+   COLOR and TYPE: Tandy Terminal #FFB200 on Screentime #232222 (themes swap both); Major Mono Display + Source Code Pro
+   LAYOUT: logo top left, terminal box centered, fixed-height output, README pager in the same box */
+:root{
+  color-scheme:dark;
+  --fg:#FFB200; --bg:#232222;
+  --dim:color-mix(in srgb,var(--fg) 58%,transparent);
+  --faint:color-mix(in srgb,var(--fg) 32%,transparent);
+  --glow:color-mix(in srgb,var(--fg) 35%,transparent);
+  --fringe:-1.4px 0 rgba(255,40,40,.55),1.4px 0 rgba(40,255,90,.45),0 0 6px var(--glow);
+  --mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:300 clamp(14px,1.2vw,17px)/1.5 var(--mono);
+  text-shadow:var(--fringe);overflow-x:clip;letter-spacing:.02em;transition:background .3s,color .3s}
+a{color:inherit}
+button{font:inherit;color:inherit;text-shadow:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+.screen{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:clamp(20px,2.6vw,40px) clamp(16px,2.2vw,32px);transform-origin:50% 50%}
+.logo{font:400 clamp(30px,3.4vw,48px)/1 "Major Mono Display",var(--mono);margin:0;letter-spacing:.02em}
+main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-block:clamp(6px,3vh,48px)}
+.wrap{width:min(100%,74ch);display:flex;flex-direction:column;min-height:0;max-height:100%}
+
+fieldset{display:flex;flex-direction:column;min-height:0;border:1.5px solid var(--fg);margin:0;padding:clamp(12px,2vw,26px) clamp(12px,3vw,40px) clamp(14px,2.2vw,26px);
+  box-shadow:0 0 10px color-mix(in srgb,var(--fg) 18%,transparent),inset 0 0 10px color-mix(in srgb,var(--fg) 8%,transparent)}
+legend{font-weight:600;font-size:1.3em;padding:0 .3em;margin-left:-.2em;line-height:1}
+.ln{display:flex;align-items:baseline;gap:.6ch;white-space:nowrap;margin:0}
+.ps{flex:none}
+.dim{color:var(--dim)}
+pre.art{margin:.2em 0 .4em;font:inherit;line-height:1.02;white-space:pre;overflow:hidden}
+.say{margin:.15em 0 .5em;white-space:pre-wrap}
+
+/* tree rows are buttons that run a command */
+.tree{margin:.2em 0 0}
+.row{display:flex;align-items:baseline;white-space:nowrap;padding:.2em 0;width:100%;text-align:left;outline:none}
+.br{flex:none;color:var(--dim);margin-right:1ch}
+.nm{flex:none;width:11ch;font-weight:600}
+.ds{color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+.row::after{content:"";display:inline-block;width:.6em;height:1.05em;margin-left:.5ch;background:var(--fg);box-shadow:var(--fringe);
+  vertical-align:-.15em;flex:none;visibility:hidden;animation:blink 1s steps(1) infinite}
+.row:hover::after,.row:focus-visible::after{visibility:visible}
+.row:focus-visible .nm{text-decoration:underline;text-underline-offset:4px}
+@keyframes blink{50%{opacity:0}}
+.caret{display:inline-block;width:.6em;height:1.05em;background:var(--fg);vertical-align:-.15em;margin-left:1px;animation:blink 1s steps(1) infinite}
+
+/* output: fixed height for the longest reply, never grows */
+#term,#pager{display:flex;flex-direction:column;min-height:0;flex:1 1 auto}
+#boot,form.ln,.bar{flex:none}
+/* the reply area takes what's left: up to 9 lines, never under 3, so the prompt always stays on screen */
+.out{flex:0 1 calc(9 * 1.45em + .7em);min-height:calc(3 * 1.45em + .7em);margin-top:.8em;padding-top:.6em;border-top:1px dashed var(--faint);
+  font-size:.92em;line-height:1.45;overflow:auto;scrollbar-width:none;white-space:pre-wrap;word-break:break-word}
+.out::-webkit-scrollbar{display:none}
+.out p{margin:0}
+.out pre{margin:0;font:inherit;white-space:pre;overflow:hidden}
+.out pre.art{line-height:1.02}
+.out .d{color:var(--dim)}
+.out .inv{background:var(--fg);color:var(--bg);text-shadow:none}
+.out a{text-underline-offset:3px}
+.out button.x{border:1px solid var(--fg);padding:0 .5em;margin-left:.6ch;min-height:30px}
+.ent{display:flex;flex-wrap:wrap;gap:0 3ch}
+.ent button,.grid button{text-align:left;white-space:nowrap}
+.ent button:hover,.ent button:focus-visible,.grid button:hover,.grid button:focus-visible{background:var(--fg);color:var(--bg);text-shadow:none;outline:none}
+.ent .dir{font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(9ch,1fr));gap:0 1ch}
+form.ln{margin-top:.4em;align-items:center;min-height:44px}
+#in{flex:1;width:100%;background:transparent;border:0;color:var(--fg);font:inherit;font-size:max(16px,1em);
+  text-shadow:inherit;caret-color:var(--fg);padding:0;outline:none;letter-spacing:inherit}
+#in::placeholder{color:var(--faint)}
+.note{margin-top:1.1em;font-size:.75em;color:var(--dim);text-align:center}
+
+/* README pager, shown in the same box like less */
+#pager[hidden],#term[hidden]{display:none}
+#doc{flex:1 1 auto;min-height:6em;max-height:min(62vh,36em);overflow:auto;outline:none;padding-bottom:4px;scrollbar-width:thin;scrollbar-color:var(--faint) transparent;padding-right:.5ch}
+#doc h2{font-weight:600;font-size:1.35em;margin:.1em 0 .1em;line-height:1.2}
+#doc h3{font-weight:600;font-size:1em;margin:1.1em 0 .2em}
+#doc h3::before{content:"## ";color:var(--dim);font-weight:300}
+#doc p{margin:.2em 0 .7em;max-width:62ch}
+#doc ul{margin:.2em 0;padding:0;list-style:none}
+#doc li{padding-left:2ch;text-indent:-2ch;max-width:62ch}
+#doc li::before{content:"- ";color:var(--dim)}
+#doc h4{font-weight:600;font-size:1em;margin:.9em 0 .2em}
+#doc h4::before{content:"### ";color:var(--dim);font-weight:300}
+#doc ol{margin:.2em 0;padding-left:3ch}
+#doc ol li{padding-left:.5ch;text-indent:0}
+#doc ol li::before{content:none}
+#doc strong{font-weight:600}
+#doc pre.code{font:inherit;font-size:.85em;line-height:1.25;white-space:pre;overflow-x:auto;border:1px dashed var(--faint);padding:.6em .8em;margin:.6em 0}
+#doc .tbl{overflow-x:auto;margin:.5em 0}
+#doc table{border-collapse:collapse;font-size:.9em;width:100%}
+#doc th,#doc td{border:1px solid var(--faint);padding:.3em .6em;text-align:left;vertical-align:top}
+#doc th{font-weight:600}
+#doc a{text-underline-offset:3px}
+#doc .launch{display:inline-block;margin-top:1.2em;border:1.5px solid var(--fg);padding:.25em .9em;font-weight:600;text-decoration:none;min-height:44px;line-height:1.7}
+#doc .launch:hover,#doc .launch:focus-visible{background:var(--fg);color:var(--bg);text-shadow:none;outline:none}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:2ch;margin-top:1em;background:var(--fg);color:var(--bg);text-shadow:none;padding:0 .6ch;white-space:nowrap}
+.bar button{text-shadow:none;min-height:36px;padding:0 .4ch}
+.bar button:hover,.bar button:focus-visible{text-decoration:underline;outline:none}
+.bar .keys{display:flex;gap:2ch;overflow:hidden}
+
+/* power off and on, like an old CRT */
+.screen.off{animation:off .55s ease-in forwards}
+.screen.on{animation:off .45s ease-out reverse}
+@keyframes off{0%{transform:none;filter:none}60%{transform:scale(1,.004);filter:brightness(3)}100%{transform:scale(0,.004);filter:brightness(4)}}
+#power{position:fixed;inset:0;display:grid;place-items:center;z-index:7}
+#power[hidden]{display:none}
+#power button{color:var(--faint);font-size:.85em;padding:1em}
+
+/* CRT overlay */
+.crt{position:fixed;inset:0;pointer-events:none;z-index:9}
+.crt::before{content:"";position:absolute;inset:0;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0 1px,transparent 1px 3px),
+             repeating-linear-gradient(to right,rgba(255,0,0,.035) 0 1px,rgba(0,255,0,.03) 1px 2px,rgba(0,0,255,.035) 2px 3px);
+  animation:flicker 4s steps(1) infinite}
+.crt::after{content:"";position:absolute;left:0;right:0;height:28vh;top:-30vh;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.035) 45%,rgba(255,255,255,.05) 50%,transparent);
+  animation:roll 7s linear infinite}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:8;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.45) 100%)}
+@keyframes roll{to{transform:translateY(160vh)}}
+@keyframes flicker{0%{opacity:1}12%{opacity:.88}13%{opacity:1}57%{opacity:.93}58%{opacity:1}}
+@media (prefers-reduced-motion:reduce){
+  .crt::before,.crt::after,.row::after,.caret,.screen.off,.screen.on{animation:none}.crt::after{display:none}
+}
+@media (max-height:700px){
+  .tree > .dim{display:none}
+  .say{margin:.1em 0 .2em}
+}
+@media (max-height:960px){
+  .screen{padding:12px 20px}
+  .note{display:none}
+  .out{margin-top:.5em;padding-top:.4em}
+  form.ln{min-height:38px;margin-top:.2em}
+  .tree{margin-top:0}
+  .logo{font-size:30px}
+  legend{font-size:1.15em}
+  .row{padding:.08em 0}
+  .say{margin-bottom:.3em}
+}
+@media (max-width:600px){
+  body{font-size:14px}
+  fieldset{padding-inline:12px}
+  .out{flex-basis:calc(10 * 1.45em + .7em)}
+}
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+  <header><h1 class="logo" aria-label="emcmyk">EmcmYk</h1></header>
+  <main>
+    <div class="wrap">
+      <fieldset>
+        <legend id="legend">emcmyk.fyi</legend>
+        <div id="term">
+          <div id="boot"></div>
+          <div class="out" id="out" aria-live="polite"></div>
+          <form class="ln" id="form" autocomplete="off">
+            <label class="ps" id="ps" for="in">guest@emcmyk:~$</label>
+            <input id="in" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="type help">
+          </form>
+        </div>
+        <div id="pager" hidden>
+          <article id="doc" tabindex="0"></article>
+          <div class="bar"><span id="barname">README.md (END)</span>
+            <span class="keys"><button type="button" id="blaunch">l launch</button><button type="button" id="bquit">q quit</button></span></div>
+        </div>
+      </fieldset>
+      <p class="note"># type help, or click a folder</p>
+    </div>
+  </main>
+</div>
+<div id="power" hidden><button type="button" id="pwr">press any key to power on</button></div>
+<div class="vig"></div><div class="crt"></div>
+<noscript><p style="text-align:center">this terminal needs javascript.</p></noscript>
+
+<script>/*FIGLET*/</script>
+<script>
+{
+// ================= site content: edit these =================
+const ASCII_URL = '/ascii/';
+const PLAN = 'artist and home lab tinkerer in philly. builds most of what\'s here with ai.';
+const ABOUT = 'ed mcveigh. artist by trade, tinkerer since the family computer.\ni paint and draw, run a home lab of small machines, and build\ntools with ai, mostly to see what works and what breaks.\nthis site is where those experiments live.';
+// Each project becomes ~/projects/<name>/README.md. url '' = no public link yet.
+const PROJECTS = [
+  { name: 'ascii', title: 'ascii_art.gen', blurb: 'text to ascii art, 300+ fonts', url: ASCII_URL,
+    what: 'Type some text, pick a font, and copy the result as plain text or a code block that keeps its shape in Discord, Slack and GitHub.',
+    how: ['Built with Claude in one conversation', 'Uses the open-source figlet.js library with 300+ fonts', 'Everything lives in a single HTML file, so it works offline'],
+    status: 'Text works. Next up: image files to ASCII, then a text prompt to an ASCII picture.' },
+  { name: 'band-poll', title: 'band-poll', blurb: 'practice scheduler for my band', url: '',
+    what: 'A small poll site where everyone in the band marks which days work, so picking a practice night takes one link instead of a group chat.',
+    how: ['Built with Claude', 'Self-hosted on Cloudflare'], status: 'In use.' },
+  { name: 'sidekick', title: 'Sidekick', blurb: 'floating claude window for the mac', url: '',
+    what: 'A menu-bar app that keeps a Claude chat floating over whatever I\'m working on, with screen capture, so I can ask about a Figma design without switching windows.',
+    how: ['Built with Claude', 'Native Mac menu-bar app'], status: 'Personal tool.' },
+  { name: 'card-game', title: 'philly card game', blurb: 'philly history roguelike', url: '',
+    what: 'A single-player roguelike card game with a goofy Philly history theme. Ben Franklin is involved.',
+    how: ['Built with Claude Code, one milestone at a time'], status: 'In progress.' },
+  { name: 'netpi', title: 'netpi', blurb: 'raspberry pi network monitor', url: '',
+    what: 'A Raspberry Pi 4 that watches my home network: blocks ads for every device and shows where the traffic goes.',
+    how: ['Pi-hole for network-wide ad blocking', 'ntopng for traffic monitoring', 'Tailscale for access from anywhere', 'Set up step by step with Claude and written down in a runbook'],
+    status: 'Running.' },
+];
+// Blog posts come from posts/*.md at build time: { slug, file, date, title, md }
+const POSTS = window.POSTS || [];
+const TREE = [
+  ['projects/', 'things i\'ve built', 'cd ~/projects && ls'],
+  ['blog/',     'notes and write-ups', 'cd ~/blog && ls'],
+  ['tools/',    'use them here', 'ls ~/tools'],
+  ['about',     'who\'s typing', 'cat ~/about'],
+];
+const THEMES = { amber: ['#FFB200', '#232222'], green: ['#5fe39a', '#070b08'], ice: ['#86d8ef', '#04121a'] };
+const FORTUNES = [
+  'there is no cloud. it\'s just someone else\'s raspberry pi.',
+  'it\'s always dns.',
+  'the best time to back up was yesterday. the second best time is now.',
+  'every home lab starts with "just one pi."',
+  'measure twice, cut once. commit twice, push once.',
+  'watercolor dries lighter than you think. so do estimates.',
+  'have you tried turning it off and on again? (try: reboot)',
+  'works on my machine. shipping my machine.',
+];
+// =============================================================
+
+const $ = id => document.getElementById(id);
+const boot = $('boot'), out = $('out'), input = $('in'), psEl = $('ps');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+                set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
+const t0 = Date.now();
+
+// ---------- figlet ----------
+const FONTS = window.FIGFONTS || {}, fig = window.figlet;
+if (fig) for (const k in FONTS) { try { fig.parseFont(k, FONTS[k]); } catch (e) {} }
+const FONT_NAMES = Object.keys(FONTS);
+const render = (text, font) => fig && FONTS[font]
+  ? fig.textSync(text, { font }).split('\n').map(l => l.replace(/\s+$/, '')).join('\n').replace(/\n+$/, '').replace(/^\n+/, '')
+  : text;
+// shrink an art block so it always fits its box
+// shrink an art block so it fits its box's width, and optionally a maximum height in px
+const fitPre = (pre, maxH) => {
+  pre.style.fontSize = '';
+  const box = pre.parentElement.clientWidth, w = pre.scrollWidth;
+  let s = w > box ? box / w : 1;
+  if (maxH) { pre.style.fontSize = s + 'em'; const h = pre.getBoundingClientRect().height; if (h > maxH) s *= maxH / h; }
+  pre.style.fontSize = s < 1 ? s.toFixed(3) + 'em' : '';
+};
+const bannerMax = () => Math.max(56, innerHeight * 0.14);
+
+// ---------- tiny file system ----------
+const dir = (c = {}, extra = {}) => ({ t: 'd', c, ...extra });
+const file = (text, extra = {}) => ({ t: 'f', text, ...extra });
+const projDirs = Object.fromEntries(PROJECTS.map(p => [p.name, dir({ 'README.md': file('', { project: p }) }, { project: p })]));
+const ROOT = dir({
+  projects: dir(projDirs),
+  blog: dir(POSTS.length ? Object.fromEntries(POSTS.map(p => [p.file, file(p.md, { post: p })])) : { 'coming-soon.txt': file('first post soon.') }),
+  tools: dir({ ascii: projDirs.ascii }),
+  about: file(ABOUT),
+  '.plan': file(PLAN),
+  '.emshrc': file("alias ll='ls -l'\nalias la='ls -a'\nalias matrix='cmatrix'\nexport THEME=amber"),
+  '.joshua': file('greetings. the only file here that knows how to play games.\ntry: joshua'),
+});
+let cwd = [], oldpwd = [];
+const pathStr = parts => '~' + (parts.length ? '/' + parts.join('/') : '');
+const resolve = p => {
+  p = (p || '').replace(/^\/home\/guest/, '~');
+  let parts = p.startsWith('~') || p.startsWith('/') ? [] : [...cwd];
+  for (const seg of p.replace(/^~/, '').split('/')) {
+    if (!seg || seg === '.') continue;
+    if (seg === '..') { parts.pop(); continue; }
+    parts.push(seg);
+  }
+  let node = ROOT;
+  for (const s of parts) { if (node.t !== 'd' || !node.c[s]) return null; node = node.c[s]; }
+  return { node, parts };
+};
+const setPrompt = () => { psEl.textContent = `guest@emcmyk:${pathStr(cwd)}$`; };
+const PS = () => psEl.textContent;
+
+// ---------- themes ----------
+let theme = 'amber';
+const setTheme = n => {
+  const t = THEMES[n]; if (!t) return false;
+  document.documentElement.style.setProperty('--fg', t[0]);
+  document.documentElement.style.setProperty('--bg', t[1]);
+  theme = n; store.set('emcmyk-theme', n); return true;
+};
+setTheme(store.get('emcmyk-theme') || 'amber');
+
+// ---------- boot ----------
+let skip = false, booting = false;
+const sleep = ms => skip || reduce ? Promise.resolve() : new Promise(r => setTimeout(r, ms));
+const add = html => { const d = document.createElement('div'); d.innerHTML = html; const n = d.firstElementChild; boot.append(n); return n; };
+const typeCmd = async cmd => {
+  const ln = add(`<p class="ln"><span class="ps">guest@emcmyk:~$</span><span class="c"></span><span class="caret"></span></p>`);
+  const c = ln.querySelector('.c');
+  await sleep(250);
+  for (const ch of cmd) { c.textContent += ch; await sleep(55); }
+  await sleep(200);
+  ln.querySelector('.caret').remove();
+};
+const treeRow = ([n, d, cmd], last) =>
+  `<button class="row" type="button" data-cmd="${esc(cmd)}"><span class="br">${last ? '└──' : '├──'}</span><span class="nm">${esc(n)}</span><span class="ds">${esc(d)}</span></button>`;
+let banner = null, bannerSplit = null;
+// columns that fit in an element at its own font size
+const colsIn = el => { const s = document.createElement('span'); s.textContent = 'x'.repeat(40); s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+  el.append(s); const w = s.getBoundingClientRect().width / 40; s.remove(); return Math.floor(el.clientWidth / w); };
+// one line on wide screens; EMc over MYK when one line would get too small
+const bannerArt = () => {
+  bannerSplit = colsIn(boot) < 58;
+  return bannerSplit ? render('EMc', 'Colossal') + '\n\n' + render('MYK', 'Colossal') : render('EMcMYK', 'Colossal');
+};
+const runBoot = async () => {
+  booting = true; boot.innerHTML = ''; out.innerHTML = ''; cwd = []; setPrompt();
+  await typeCmd('figlet EMcMYK');
+  banner = add('<pre class="art" aria-label="EMcMYK"></pre>');
+  const art = bannerArt();
+  banner.textContent = art; fitPre(banner, bannerMax()); banner.textContent = '';
+  for (const l of art.split('\n')) { banner.textContent += (banner.textContent ? '\n' : '') + l; await sleep(40); }
+  await typeCmd('finger ed');
+  add(`<p class="say"><span class="dim">Login:</span> ed          <span class="dim">Name:</span> Ed McVeigh\n<span class="dim">Plan:</span> ${esc(PLAN)}</p>`);
+  await typeCmd('tree -L 1');
+  const tree = add('<nav class="tree" aria-label="Site"></nav>');
+  tree.insertAdjacentHTML('beforeend', '<div class="dim">~/</div>');
+  for (let i = 0; i < TREE.length; i++) { tree.insertAdjacentHTML('beforeend', treeRow(TREE[i], i === TREE.length - 1)); await sleep(110); }
+  booting = false; skip = false;
+  const f = fromHash();
+  if (f) f();
+  else if (matchMedia('(pointer: fine)').matches) input.focus({ preventScroll: true });
+};
+new ResizeObserver(() => {
+  if (!banner || !banner.isConnected || booting) return;
+  const was = bannerSplit, a = bannerArt();
+  if (was !== bannerSplit) banner.textContent = a;
+  fitPre(banner, bannerMax());
+}).observe(boot);
+addEventListener('resize', () => { if (banner && banner.isConnected && !booting) fitPre(banner, bannerMax()); });
+input.addEventListener('focus', () => setTimeout(() => input.scrollIntoView({ block: 'nearest' }), 300));
+addEventListener('keydown', () => { if (booting) skip = true; }, { capture: true });
+addEventListener('pointerdown', () => { if (booting) skip = true; }, { capture: true });
+if (location.hash.length > 1) skip = true;
+
+// ---------- output helpers ----------
+const show = html => { out.innerHTML = html; out.scrollTop = 0; out.querySelectorAll('pre.art').forEach(fitPre); };
+const line = (s, cls = '') => `<p${cls ? ` class="${cls}"` : ''}>${s}</p>`;
+const dimL = s => line(s, 'd');
+const echo = c => line(`${esc(PS())} ${esc(c)}`);
+const art = s => `<pre class="art">${esc(s)}</pre>`;
+
+// animations, countdowns: one at a time, Ctrl+C or Esc stops them
+let anim = null;
+const stopAnim = (note = true) => {
+  if (!anim) return false;
+  clearInterval(anim.id); const a = anim; anim = null;
+  if (a.onStop) a.onStop(note);
+  return true;
+};
+const embedded = window.top !== window;
+const launch = u => { if (embedded) return; const w = window.open(u, '_blank'); if (w) w.opener = null; else location.href = u; };
+const go = (raw, name, u) => {
+  let s = 3;
+  const msg = () => `opening ${esc(name)} in ${s}<button type="button" class="x" data-stop>cancel</button>`;
+  show(echo(raw) + `<p class="count">${msg()}</p>`);
+  anim = { id: setInterval(() => {
+    s -= 1; const c = out.querySelector('.count');
+    if (s > 0) { c.innerHTML = msg(); return; }
+    stopAnim(false);
+    c.outerHTML = dimL(`opened <a href="${esc(u)}" target="_blank" rel="noopener">${esc(name)}</a> in a new tab`);
+    launch(u);
+  }, 1000), onStop: note => { const c = out.querySelector('.count'); if (c && note) c.outerHTML = dimL('^C'); } };
+};
+
+// ---------- markdown (the small subset the posts use) ----------
+const inl = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+  .replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+const md = src => {
+  const L = src.replace(/\r/g, '').split('\n'); let h = '', i = 0;
+  while (i < L.length) {
+    const l = L[i];
+    if (/^```/.test(l)) { const b = []; i++; while (i < L.length && !/^```/.test(L[i])) b.push(L[i++]); i++; h += `<pre class="code">${esc(b.join('\n'))}</pre>`; continue; }
+    if (/^# /.test(l)) { i++; continue; } // title is shown separately
+    if (/^### /.test(l)) { h += `<h4>${inl(l.slice(4))}</h4>`; i++; continue; }
+    if (/^## /.test(l)) { h += `<h3>${inl(l.slice(3))}</h3>`; i++; continue; }
+    if (/^\|/.test(l)) { const rows = []; while (i < L.length && /^\|/.test(L[i])) rows.push(L[i++]);
+      const cells = r => r.replace(/^\||\|$/g, '').split('|').map(c => c.trim());
+      h += `<div class="tbl"><table><thead><tr>${cells(rows[0]).map(c => `<th>${inl(c)}</th>`).join('')}</tr></thead><tbody>` +
+        rows.slice(2).map(r => `<tr>${cells(r).map(c => `<td>${inl(c)}</td>`).join('')}</tr>`).join('') + '</tbody></table></div>'; continue; }
+    if (/^- /.test(l)) { const it = []; while (i < L.length && /^- /.test(L[i])) it.push(L[i++].slice(2)); h += `<ul>${it.map(x => `<li>${inl(x)}</li>`).join('')}</ul>`; continue; }
+    if (/^\d+\. /.test(l)) { const it = []; while (i < L.length && /^\d+\. /.test(L[i])) it.push(L[i++].replace(/^\d+\. /, '')); h += `<ol>${it.map(x => `<li>${inl(x)}</li>`).join('')}</ol>`; continue; }
+    if (!l.trim()) { i++; continue; }
+    const p = []; while (i < L.length && L[i].trim() && !/^(```|#|\||- |\d+\. )/.test(L[i])) p.push(L[i++]);
+    h += `<p>${inl(p.join(' '))}</p>`;
+  }
+  return h;
+};
+
+// ---------- pager ----------
+let pagerProject = null, barName = '';
+// status bar like less: percent read, (END) at the bottom
+const updBar = () => { const d = $('doc'), max = d.scrollHeight - d.clientHeight;
+  $('barname').textContent = barName + (max <= 2 || d.scrollTop >= max - 2 ? ' (END)' : ` ${Math.round((d.scrollTop + d.clientHeight) / d.scrollHeight * 100)}%`); };
+$('doc').addEventListener('scroll', updBar, { passive: true });
+const showDoc = (d) => {
+  pagerProject = d;
+  $('doc').innerHTML = d.html;
+  $('legend').textContent = d.path;
+  barName = d.path.split('/').pop();
+  $('blaunch').hidden = !d.url;
+  $('term').hidden = true; $('pager').hidden = false;
+  $('doc').scrollTop = 0; $('doc').focus({ preventScroll: true }); updBar();
+  if (location.hash.slice(1) !== d.hash) { try { history.replaceState(null, '', '#' + d.hash); } catch (e) { location.hash = d.hash; } }
+};
+const openPost = p => showDoc({ path: `~/blog/${p.file}`, hash: p.slug, url: '',
+  html: `<h2>${esc(p.title)}</h2><p class="dim">${esc(p.date)} · ed</p>${md(p.md)}` });
+const openPager = p => showDoc({ path: `~/projects/${p.name}/README.md`, hash: p.name, url: p.url, html: `<h2>${esc(p.title)}</h2><p class="dim">${esc(p.blurb)}</p>
+    <h3>what it is</h3><p>${esc(p.what)}</p>
+    <h3>how it was built</h3><ul>${p.how.map(h => `<li>${esc(h)}</li>`).join('')}</ul>
+    <h3>status</h3><p>${esc(p.status)}</p>
+    ${p.url ? `<a class="launch" href="${esc(p.url)}" target="_blank" rel="noopener">launch ${esc(p.name)} -&gt;</a>` : '<p class="dim" style="margin-top:1.2em">no public link yet.</p>'}` });
+const closePager = () => {
+  if (!pagerProject) return;
+  pagerProject = null;
+  $('pager').hidden = true; $('term').hidden = false; $('legend').textContent = 'emcmyk.fyi';
+  try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+  input.focus({ preventScroll: true });
+};
+$('bquit').addEventListener('click', closePager);
+$('blaunch').addEventListener('click', () => pagerProject?.url && launch(pagerProject.url));
+const fromHash = () => { const h = location.hash.slice(1); if (projDirs[h]) return () => openPager(projDirs[h].project);
+  const p = POSTS.find(x => x.slug === h); return p ? () => openPost(p) : null; };
+addEventListener('hashchange', () => { const f = fromHash(); if (f) f(); });
+
+// ---------- commands ----------
+const ENV = () => ({ USER: 'guest', HOME: '/home/guest', SHELL: '/bin/emsh', TERM: 'tandy-amber', HOSTNAME: 'emcmyk.fyi',
+  PWD: '/home/guest' + (cwd.length ? '/' + cwd.join('/') : ''), THEME: theme, ...VARS });
+const VARS = {};
+const ALIASES = { ll: 'ls -l', la: 'ls -a', l: 'ls', matrix: 'cmatrix', cls: 'clear', '..': 'cd ..', less: 'cat', more: 'cat', vi: 'vim', poweroff: 'shutdown', logout: 'exit' };
+const MAN = {
+  ls: 'list directory contents (-a hidden, -l long)', cd: 'change directory', pwd: 'print working directory',
+  cat: 'print a file, or open a README', tree: 'show the directory tree', open: 'launch a project',
+  figlet: 'big ascii letters (-f font, -l list fonts)', ascii: 'open the full ascii art generator',
+  cowsay: 'a cow says something', fortune: 'a random saying', neofetch: 'system info',
+  theme: 'switch colors: amber, green, ice', cal: 'this month\'s calendar', date: 'current date and time',
+  uptime: 'how long this session has been up', uname: 'system name (-a for all)', whoami: 'current user',
+  id: 'user and group ids', ps: 'running processes', kill: 'stop a process', ping: 'ping a host',
+  echo: 'print text, expands $VARS', env: 'environment variables', alias: 'list aliases', which: 'locate a command',
+  history: 'recent commands (!! repeats the last)', man: 'manual for a command', clear: 'clear the screen (ctrl+l)',
+  sl: 'you meant ls. probably.', cmatrix: 'follow the white rabbit', reboot: 'restart the terminal',
+  exit: 'log out and power off', finger: 'user info', hostname: 'system host name', help: 'list commands',
+};
+const HELP_LIST = ['ls', 'cd', 'pwd', 'cat', 'tree', 'open', 'figlet', 'ascii', 'cowsay', 'fortune', 'neofetch', 'theme',
+  'cal', 'date', 'uptime', 'uname', 'ps', 'ping', 'echo', 'history', 'man', 'clear', 'sl', 'cmatrix', 'reboot', 'exit'];
+const NEEDS_ARG = new Set(['cd', 'cat', 'open', 'figlet', 'cowsay', 'theme', 'ping', 'echo', 'man']);
+
+const lsOut = (args) => {
+  const flags = args.filter(a => a.startsWith('-')).join('');
+  const target = args.find(a => !a.startsWith('-')) || '.';
+  const r = resolve(target);
+  if (!r) return dimL(`ls: cannot access '${esc(target)}': No such file or directory`);
+  if (r.node.t === 'f') return line(esc(target));
+  let names = Object.keys(r.node.c).sort();
+  if (!flags.includes('a')) names = names.filter(n => !n.startsWith('.'));
+  if (!names.length) return '';
+  const base = pathStr(r.parts);
+  const cmdFor = n => { const ch = r.node.c[n], p = `${base}/${n}`;
+    return ch.t === 'f' ? `cat ${p}` : ch.project ? `cat ${p}/README.md` : `cd ${p} && ls`; };
+  const label = n => n + (r.node.c[n].t === 'd' ? '/' : '');
+  if (!flags.includes('l') && names.every(n => r.node.c[n].post)) {
+    return line(names.map(n => { const p = r.node.c[n].post;
+      return `<span class="d">${esc(p.date)}</span>  <button type="button" data-cmd="${esc(cmdFor(n))}">${esc(n)}</button>\n            <span class="d">${esc(p.title)}</span>`; }).join('\n')) + dimL('cat &lt;file&gt; to read');
+  }
+  if (flags.includes('l')) {
+    const d = new Date(), mon = d.toLocaleString('en-US', { month: 'short' });
+    return line(names.map(n => { const ch = r.node.c[n], isD = ch.t === 'd';
+      const size = isD ? 4096 : (ch.text || '').length || 512;
+      return `${isD ? 'drwxr-xr-x' : '-rw-r--r--'} emcmyk ${String(size).padStart(5)} ${mon} ${String(d.getDate()).padStart(2)} <button type="button" class="${isD ? 'dir' : ''}" data-cmd="${esc(cmdFor(n))}">${esc(label(n))}</button>`;
+    }).join('\n'));
+  }
+  return `<div class="ent">${names.map(n => `<button type="button" class="${r.node.c[n].t === 'd' ? 'dir' : ''}" data-cmd="${esc(cmdFor(n))}">${esc(label(n))}</button>`).join('')}</div>` +
+    (r.node.project ? dimL('cat README.md to read it, open . to launch') : '');
+};
+const treeOut = (path, max = 1) => {
+  const r = resolve(path || '.'); if (!r || r.node.t !== 'd') return dimL(`tree: ${esc(path)}: not a directory`);
+  const linesOut = [pathStr(r.parts) + '/'];
+  const walk = (node, pre, depth) => {
+    const names = Object.keys(node.c).filter(n => !n.startsWith('.')).sort();
+    names.forEach((n, i) => { const last = i === names.length - 1, ch = node.c[n];
+      linesOut.push(`${pre}${last ? '└── ' : '├── '}${n}${ch.t === 'd' ? '/' : ''}`);
+      ch.t === 'd' ? nd++ : nf++;
+      if (ch.t === 'd' && depth < max) walk(ch, pre + (last ? '    ' : '│   '), depth + 1); });
+  };
+  let nd = 0, nf = 0;
+  walk(r.node, '', 1);
+  return `<pre>${esc(linesOut.join('\n'))}</pre>` + dimL(`${nd} directories, ${nf} files${max < 2 ? '   (tree -L 2 for more)' : ''}`);
+};
+const calOut = () => {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth();
+  const title = d.toLocaleString('en-US', { month: 'long' }) + ' ' + y;
+  const first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
+  let rows = ' '.repeat(Math.floor((20 - title.length) / 2)) + esc(title) + '\nSu Mo Tu We Th Fr Sa\n', col = first;
+  rows += '   '.repeat(first);
+  for (let i = 1; i <= days; i++) {
+    const s = String(i).padStart(2);
+    rows += (i === d.getDate() ? `<span class="inv">${s}</span>` : s) + (++col % 7 ? ' ' : '\n');
+  }
+  return `<pre>${rows}</pre>`;
+};
+const cowsay = text => {
+  text = (text || FORTUNES[Math.floor(Math.random() * FORTUNES.length)]).slice(0, 120);
+  const words = text.split(' '), ls = []; let cur = '';
+  for (const w of words) { if ((cur + ' ' + w).trim().length > 34) { ls.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); }
+  if (cur) ls.push(cur);
+  const W = Math.max(...ls.map(l => l.length));
+  const body = ls.length === 1 ? [`< ${ls[0]} >`] : ls.map((l, i) => `${i === 0 ? '/' : i === ls.length - 1 ? '\\' : '|'} ${l.padEnd(W)} ${i === 0 ? '\\' : i === ls.length - 1 ? '/' : '|'}`);
+  return art([' ' + '_'.repeat(W + 2), ...body, ' ' + '-'.repeat(W + 2),
+    '        \\   ^__^', '         \\  (oo)\\_______', '            (__)\\       )\\/\\', '                ||----w |', '                ||     ||'].join('\n'));
+};
+const uptimeStr = () => { const s = Math.floor((Date.now() - t0) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const neofetch = () => {
+  const logo = render('emc', 'Calvin S').split('\n');
+  const info = ['guest@emcmyk.fyi', '-'.repeat(16), 'os: emsh on cloudflare pages', 'shell: emsh 0.2', `uptime: ${uptimeStr()}`,
+    'lab: nuc, raspberry pi 4, r7', `theme: ${theme}`, `screen: ${innerWidth}x${innerHeight}`];
+  return `<pre>${esc(info.map((t, i) => (logo[i] || '').padEnd(14) + t).join('\n'))}</pre>`;
+};
+const PROCS = [[1, 'init'], [42, 'emsh'], [101, 'crt-phosphor'], [311, 'scanlines'], [1983, 'joshua']];
+
+// animations
+const outCols = () => { const s = document.createElement('span'); s.textContent = 'x'.repeat(40); s.style.cssText = 'position:absolute;visibility:hidden;white-space:pre';
+  out.append(s); const w = s.getBoundingClientRect().width / 40; s.remove(); return Math.max(20, Math.floor(out.clientWidth / w)); };
+const TRAIN = ['     ____         ', ' ___|[]|_____  ___', '|  ___   __ ||[] |', "'-(_)--(_)--''-o-'"];
+const sl = raw => {
+  if (reduce) return show(echo(raw) + art(TRAIN.join('\n')));
+  const W = outCols(), tw = TRAIN[0].length; let x = W;
+  show(echo(raw) + '<pre id="anim"></pre>');
+  const pre = $('anim');
+  anim = { id: setInterval(() => {
+    pre.textContent = '\n' + TRAIN.map(r => { const s = ' '.repeat(Math.max(0, x)) + r.slice(Math.max(0, -x)); return s.slice(0, W); }).join('\n');
+    if (--x < -tw) stopAnim(false);
+  }, 45), onStop: () => {} };
+};
+const cmatrix = raw => {
+  const W = outCols(), H = 10, chars = '01<>/\\{}[]#$%&*+=:;abcdefxyz';
+  const heads = Array.from({ length: W }, () => -Math.floor(Math.random() * H * 2));
+  const grid = Array.from({ length: H }, () => Array(W).fill(' '));
+  show('<pre id="anim"></pre>');
+  const pre = $('anim'); let ticks = 0;
+  anim = { id: setInterval(() => {
+    for (let c = 0; c < W; c++) {
+      const h = heads[c];
+      if (h >= 0 && h < H) grid[h][c] = chars[Math.floor(Math.random() * chars.length)];
+      if (h - 6 >= 0 && h - 6 < H) grid[h - 6][c] = ' ';
+      heads[c] = h > H + 6 ? -Math.floor(Math.random() * H) : h + 1;
+    }
+    pre.textContent = grid.map(r => r.join('')).join('\n');
+    if (++ticks > (reduce ? 1 : 120)) stopAnim(false);
+  }, 60), onStop: () => { show(echo(raw) + dimL('wake up, guest.')); } };
+};
+const ping = (raw, host) => {
+  host = host.replace(/^https?:\/\//, '').split('/')[0];
+  const ip = host.includes('emcmyk') ? '104.21.40.83' : Array.from({ length: 4 }, () => 1 + Math.floor(Math.random() * 254)).join('.');
+  let n = 0, times = [];
+  show(echo(raw) + line(`PING ${esc(host)} (${ip}): 56 data bytes`));
+  const done = () => { const avg = times.length ? (times.reduce((a, b) => a + b, 0) / times.length).toFixed(1) : '0';
+    out.insertAdjacentHTML('beforeend', dimL(`${times.length} sent, ${times.length} received, 0% loss, avg ${avg} ms`)); out.scrollTop = out.scrollHeight; };
+  anim = { id: setInterval(() => {
+    const t = +(8 + Math.random() * 20).toFixed(1); times.push(t);
+    out.insertAdjacentHTML('beforeend', line(`64 bytes from ${ip}: seq=${n} time=${t} ms`)); out.scrollTop = out.scrollHeight;
+    if (++n >= 4) { stopAnim(false); done(); }
+  }, reduce ? 10 : 600), onStop: note => { if (note) { out.insertAdjacentHTML('beforeend', dimL('^C')); done(); } } };
+};
+const power = async (andBoot) => {
+  const sc = $('screen');
+  if (!reduce) { sc.classList.add('off'); await new Promise(r => setTimeout(r, 560)); }
+  sc.style.visibility = 'hidden'; sc.classList.remove('off');
+  if (andBoot) { await new Promise(r => setTimeout(r, 400)); return powerOn(); }
+  $('power').hidden = false; $('pwr').focus();
+};
+const powerOn = () => {
+  $('power').hidden = true; const sc = $('screen'); sc.style.visibility = '';
+  if (!reduce) { sc.classList.add('on'); setTimeout(() => sc.classList.remove('on'), 460); }
+  runBoot();
+};
+$('pwr').addEventListener('click', powerOn);
+addEventListener('keydown', e => { if (!$('power').hidden && !e.metaKey && !e.ctrlKey) { e.preventDefault(); powerOn(); } });
+
+// run one simple command (no && or ;); returns html, or null if it drew the output itself
+const runOne = (seg, raw) => {
+  let words = seg.trim().split(/\s+/);
+  if (ALIASES[words[0]]) words = [...ALIASES[words[0]].split(' '), ...words.slice(1)];
+  const [cmd, ...args] = words, arg = args.join(' ');
+  const lc = seg.trim().toLowerCase();
+  if (lc === 'list games') return line('falken\'s maze, blackjack, checkers, chess,\ntic-tac-toe, global thermonuclear war');
+  if (lc === 'global thermonuclear war') return dimL('how about a nice game of chess instead?\ndefcon stays at 5 on this network.');
+  if (lc === 'rm -rf /' || lc === 'sudo rm -rf /' || lc === 'rm -rf ~') return dimL('nice try.');
+  switch (cmd.toLowerCase()) {
+    case 'help': return dimL('click or type one. man &lt;cmd&gt; explains it. some are hidden.') +
+      `<div class="grid">${HELP_LIST.map(c => `<button type="button" ${NEEDS_ARG.has(c) ? `data-fill="${c} "` : `data-cmd="${c}"`}>${c}</button>`).join('')}</div>`;
+    case 'ls': case 'dir': return lsOut(args);
+    case 'cd': {
+      const target = arg === '-' ? pathStr(oldpwd) : (arg || '~');
+      const r = resolve(target);
+      if (!r) return dimL(`cd: no such file or directory: ${esc(arg)}`);
+      if (r.node.t !== 'd') return dimL(`cd: not a directory: ${esc(arg)}`);
+      oldpwd = cwd; cwd = r.parts; setPrompt();
+      return r.node.project ? dimL('README.md is in here. cat README.md, or open . to launch') : '';
+    }
+    case 'pwd': return line(esc(ENV().PWD));
+    case 'cat': {
+      if (!args.length) return dimL('usage: cat &lt;file&gt;   try: cat about');
+      let html = '';
+      for (const a of args) {
+        const r = resolve(a);
+        if (!r) { html += dimL(`cat: ${esc(a)}: No such file or directory`); continue; }
+        if (r.node.t === 'd') { html += dimL(`cat: ${esc(a)}: Is a directory`); continue; }
+        if (r.node.project) { openPager(r.node.project); return null; }
+        if (r.node.post) { openPost(r.node.post); return null; }
+        html += line(esc(r.node.text));
+      }
+      return html;
+    }
+    case 'tree': { const L = args.indexOf('-L'); return treeOut(args.filter((a, i) => !a.startsWith('-') && i !== L + 1 || L < 0 && !a.startsWith('-'))[0], L >= 0 ? +args[L + 1] || 1 : 1); }
+    case 'open': case 'xdg-open': case 'run': case 'ascii': {
+      const name = cmd === 'ascii' ? 'ascii' : arg;
+      if (!name) return dimL('open what? try ls ~/projects');
+      const r = resolve(name), p = r?.node.project || projDirs[name]?.project;
+      if (!p) return dimL(`open: no such project: ${esc(name)}`);
+      if (!p.url) return dimL(`${esc(p.name)} has no public link yet. cat ~/projects/${esc(p.name)}/README.md to read about it`);
+      go(raw, p.name, p.url); return null;
+    }
+    case 'figlet': case 'banner': case 'toilet': {
+      if (!fig) return dimL('figlet: not available');
+      if (args[0] === '-l') return line(FONT_NAMES.map(f => f.toLowerCase().replace(/ /g, '-')).join('\n'));
+      let font = 'Standard', rest = args;
+      if (args[0] === '-f') {
+        const want = (args[1] || '').toLowerCase().replace(/-/g, ' ');
+        font = FONT_NAMES.find(f => f.toLowerCase() === want) || FONT_NAMES.find(f => f.toLowerCase().startsWith(want));
+        if (!font) return dimL(`figlet: unknown font "${esc(args[1] || '')}". try figlet -l`);
+        rest = args.slice(2);
+      }
+      return art(render(rest.join(' ').slice(0, 24) || 'hello', font));
+    }
+    case 'cowsay': return cowsay(arg);
+    case 'fortune': return line(esc(FORTUNES[Math.floor(Math.random() * FORTUNES.length)]));
+    case 'neofetch': case 'screenfetch': return neofetch();
+    case 'theme':
+      if (!arg) return dimL(`themes: ${Object.keys(THEMES).join(', ')} (current: ${theme})`);
+      return setTheme(arg.toLowerCase()) ? dimL(`theme set to ${esc(arg)}`) : dimL(`theme: no theme called ${esc(arg)}`);
+    case 'cal': return calOut();
+    case 'date': return line(esc(new Date().toString()));
+    case 'uptime': return line(` ${new Date().toTimeString().slice(0, 8)} up ${uptimeStr()}, 1 user, load average: 0.08, 0.03, 0.01`);
+    case 'uname': return line(args.includes('-a') ? 'emsh 0.2.0 emcmyk.fyi 6.1.0-tandy #1983 amber tty1 GNU/emsh' : 'emsh');
+    case 'hostname': return line('emcmyk.fyi');
+    case 'whoami': return line('guest');
+    case 'id': return line('uid=1000(guest) gid=1000(guest) groups=1000(guest),100(visitors)');
+    case 'finger': return arg && arg !== 'ed'
+      ? dimL(`finger: ${esc(arg)}: no such user.`)
+      : line(`<span class="d">Login:</span> ed          <span class="d">Name:</span> Ed McVeigh\n<span class="d">Plan:</span> ${esc(PLAN)}`);
+    case 'ps': case 'top': case 'htop': return `<pre>${esc('  PID TTY      TIME CMD\n' + PROCS.map(([p, n]) => `${String(p).padStart(5)} tty1   0:0${p % 7} ${n}`).join('\n'))}</pre>`;
+    case 'kill': case 'killall': case 'pkill': {
+      if (!arg) return dimL('usage: kill &lt;pid&gt;');
+      if (/1983|joshua/.test(arg)) return dimL('kill: (1983) - operation not permitted. joshua is still learning.');
+      return dimL(`kill: (${esc(arg.replace(/^-\d+\s*/, ''))}) - operation not permitted`);
+    }
+    case 'ping': if (!arg) return dimL('usage: ping &lt;host&gt;'); ping(raw, args[args.length - 1]); return null;
+    case 'echo': return line(esc(arg.replace(/^["']|["']$/g, '').replace(/\$\?/g, '0').replace(/\$(\w+)/g, (m, v) => ENV()[v] ?? '')));
+    case 'export': { const m = arg.match(/^(\w+)=(.*)$/); if (m) { VARS[m[1]] = m[2].replace(/^["']|["']$/g, ''); return ''; } return dimL('usage: export NAME=value'); }
+    case 'env': case 'printenv': return line(Object.entries(ENV()).map(([k, v]) => `${k}=${esc(v)}`).join('\n'));
+    case 'alias': return line(Object.entries(ALIASES).map(([k, v]) => `alias ${esc(k)}='${esc(v)}'`).join('\n'));
+    case 'which': case 'type': return arg ? line(MAN[arg] || ALIASES[arg] ? (ALIASES[arg] ? `${esc(arg)}: aliased to ${esc(ALIASES[arg])}` : `/usr/bin/${esc(arg)}`) : `${esc(arg)} not found`) : '';
+    case 'man': return !arg ? dimL('What manual page do you want?') : MAN[arg]
+      ? line(`<span class="d">NAME</span>\n    ${esc(arg)} - ${esc(MAN[arg])}`) : dimL(`No manual entry for ${esc(arg)}`);
+    case 'history': return line(hist.slice(-8).map((h, i) => `${String(hist.length - Math.min(8, hist.length) + i + 1).padStart(4)}  ${esc(h)}`).join('\n'));
+    case 'sl': sl(raw); return null;
+    case 'cmatrix': cmatrix(raw); return null;
+    case 'reboot': case 'restart': power(true); return null;
+    case 'exit': case 'shutdown': case 'halt': power(false); return null;
+    case 'ssh': return dimL(`ssh: connect to host ${esc(args[args.length - 1] || 'home')}: tailnet members only`);
+    case 'joshua': return dimL('hello, guest. care to play a game?\ntry: list games');
+    case 'sudo': case 'su': case 'doas': return dimL('guest is not in the sudoers file. this incident will be reported.');
+    case 'rm': case 'mkdir': case 'touch': case 'mv': case 'cp': case 'chmod': case 'chown': case 'rmdir': case 'ln':
+      return dimL(`${esc(cmd)}: cannot modify '${esc(args.filter(a => !a.startsWith('-'))[0] || '.')}': Read-only file system`);
+    case 'vim': case 'nano': case 'emacs': case 'ed':
+      return dimL(`${esc(cmd)}: this file system is read-only. on the bright side, you don't have to figure out how to exit.`);
+    case 'apt': case 'apt-get': case 'brew': case 'npm': case 'pip': case 'yum': case 'pacman':
+      return dimL(`${esc(cmd)}: permission denied. are you root? (you are not root.)`);
+    case 'git': return dimL('fatal: not a git repository (or any of the parent directories): .git');
+    case 'curl': case 'wget': return dimL(`${esc(cmd)}: could not resolve host. this terminal lives offline.`);
+    case 'python': case 'python3': case 'node': case 'bash': case 'zsh': case 'sh': return dimL(`${esc(cmd)}: this machine only speaks emsh.`);
+    case 'clear': return null;
+  }
+  if (projDirs[lc.replace(/\/$/, '')]) { openPager(projDirs[lc.replace(/\/$/, '')].project); return null; }
+  // Later: send anything unrecognized to the small in-browser model here
+  return dimL(`emsh: command not found: ${esc(cmd)}`);
+};
+
+const hist = []; let hi = 0;
+const exec = raw => {
+  stopAnim();
+  raw = raw.trim();
+  if (!raw) return;
+  if (raw === '!!') { if (!hist.length) return show(dimL('emsh: no previous command')); raw = hist[hist.length - 1]; }
+  else if (/^!\d+$/.test(raw)) { const h = hist[+raw.slice(1) - 1]; if (!h) return show(dimL(`emsh: ${esc(raw)}: event not found`)); raw = h; }
+  hist.push(raw); hi = hist.length;
+  if (/^(clear|cls)$/.test(raw)) return show('');
+  let html = echo(raw);
+  for (const seg of raw.split(/\s*(?:&&|;)\s*/).filter(Boolean)) {
+    const r = runOne(seg, raw);
+    if (r === null) return; // command drew its own output (pager, animation, countdown)
+    html += r;
+  }
+  show(html);
+};
+
+// ---------- input ----------
+$('form').addEventListener('submit', e => { e.preventDefault(); const v = input.value; input.value = ''; exec(v); });
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-cmd],[data-fill],[data-stop]'); if (!b) return;
+  if (b.dataset.stop !== undefined) { stopAnim(); input.focus(); return; }
+  if (b.dataset.fill) { input.value = b.dataset.fill; input.focus(); return; }
+  exec(b.dataset.cmd);
+});
+boot.addEventListener('keydown', e => {
+  const rows = [...boot.querySelectorAll('.row')], i = rows.indexOf(document.activeElement);
+  if (i < 0) return;
+  if (e.key === 'ArrowDown') { e.preventDefault(); rows[(i + 1) % rows.length].focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); rows[(i - 1 + rows.length) % rows.length].focus(); }
+});
+const complete = () => {
+  const m = input.value.match(/^(.*?)(\S*)$/), word = m[2], first = !m[1].trim();
+  let hits;
+  if (first) hits = [...new Set([...HELP_LIST, ...Object.keys(MAN), ...Object.keys(ALIASES)])].filter(c => c.startsWith(word));
+  else {
+    const slash = word.lastIndexOf('/'), base = word.slice(0, slash + 1), part = word.slice(slash + 1);
+    const r = resolve(base || '.');
+    hits = r && r.node.t === 'd' ? Object.keys(r.node.c).filter(n => n.startsWith(part) && (part.startsWith('.') || !n.startsWith('.')))
+      .map(n => base + n + (r.node.c[n].t === 'd' ? '/' : '')) : [];
+  }
+  if (hits.length === 1) input.value = m[1] + hits[0] + (hits[0].endsWith('/') ? '' : ' ');
+  else if (hits.length > 1) {
+    const pre = hits.reduce((a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return a.slice(0, i); });
+    if (pre.length > word.length) input.value = m[1] + pre;
+    else show(dimL(hits.map(h => esc(h.split('/').filter(Boolean).pop() + (h.endsWith('/') ? '/' : ''))).join('   ')));
+  }
+};
+input.addEventListener('keydown', e => {
+  if (e.key === 'Tab') { e.preventDefault(); complete(); }
+  else if (e.key === 'ArrowUp' && hist.length) { e.preventDefault(); hi = Math.max(0, hi - 1); input.value = hist[hi]; }
+  else if (e.key === 'ArrowDown' && hist.length) { e.preventDefault(); hi = Math.min(hist.length, hi + 1); input.value = hist[hi] || ''; }
+  else if (e.ctrlKey && e.key.toLowerCase() === 'l') { e.preventDefault(); show(''); }
+  else if (e.ctrlKey && e.key.toLowerCase() === 'c') { if (!stopAnim() && input.value) { e.preventDefault(); show(echo(input.value) + dimL('^C')); input.value = ''; } }
+  else if (e.key === 'Escape') stopAnim();
+});
+document.addEventListener('keydown', e => {
+  if (!pagerProject) { if (e.key === 'Escape') stopAnim(); return; }
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const doc = $('doc');
+  if (e.key === 'q' || e.key === 'Escape') { e.preventDefault(); closePager(); }
+  else if (e.key === 'l' && pagerProject.url) { e.preventDefault(); launch(pagerProject.url); }
+  else if (e.key === 'j') doc.scrollBy(0, 40);
+  else if (e.key === 'k') doc.scrollBy(0, -40);
+  else if (e.key === ' ') { e.preventDefault(); doc.scrollBy(0, doc.clientHeight * .9); }
+});
+
+runBoot();
+}
+</script>
+</body>
+</html>
