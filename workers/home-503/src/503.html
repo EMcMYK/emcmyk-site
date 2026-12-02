@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>503 | home.emcmyk.fyi</title>
+<title>403 | home.emcmyk.fyi</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Source+Code+Pro:wght@300;600&display=swap" rel="stylesheet">
 <style>
 /* VOICE: a locked door with a sense of humor
    IDEA: an old dial-up logon screen that refuses anyone who isn't on the tailnet
-   PICTURE: a huge glitching Colossal 503 that tears in red and green, then a LOGON prompt that always says no
+   PICTURE: a huge glitching Colossal 403 that tears in red and green, then a LOGON prompt that always says no
    COLOR and TYPE: Tandy Terminal amber on Screentime; Major Mono Display + Source Code Pro
    LAYOUT: logo top left, one box centered, one screen tall, the logon prompt at the bottom */
 :root{
@@ -130,10 +130,10 @@ pre.dump{display:none} }
       <legend>home.emcmyk.fyi</legend>
       <p class="ln"><span class="ps">guest@internet:~$</span><span id="cmd"></span></p>
       <p class="err" id="err"></p>
-      <div class="g typed" id="g" aria-label="503" role="img">
+      <div class="g typed" id="g" aria-label="403" role="img">
         <pre class="main" id="art"></pre><pre class="l1" aria-hidden="true"></pre><pre class="l2" aria-hidden="true"></pre>
       </div>
-      <p class="typed deny" id="seg">503 service unavailable: members only</p>
+      <p class="typed deny" id="seg">403 forbidden: members only</p>
       <p class="msg typed" id="msg">This machine only answers devices on its private network. From out here, there's nothing to see.</p>
       <div class="acts typed" id="acts"><a href="https://emcmyk.fyi/">visit the public side -&gt;</a></div>
       <form id="form" autocomplete="off" class="typed">
@@ -149,7 +149,7 @@ pre.dump{display:none} }
 
 <script>
 {
-const ART = "888888888   .d8888b.   .d8888b.\n888        d88P  Y88b d88P  Y88b\n888        888    888      .d88P\n8888888b.  888    888     8888\"\n     \"Y88b 888    888      \"Y8b.\n       888 888    888 888    888\nY88b  d88P Y88b  d88P Y88b  d88P\n \"Y8888P\"   \"Y8888P\"   \"Y8888P\"";
+const ART = "    d8888   .d8888b.   .d8888b.\n   d8P888  d88P  Y88b d88P  Y88b\n  d8P 888  888    888      .d88P\n d8P  888  888    888     8888\"\nd88   888  888    888      \"Y8b.\n8888888888 888    888 888    888\n      888  Y88b  d88P Y88b  d88P\n      888   \"Y8888P\"   \"Y8888P\"";
 const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.g pre').forEach(p => { p.textContent = ART; });

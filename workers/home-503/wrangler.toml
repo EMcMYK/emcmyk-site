@@ -1,4 +1,4 @@
-# Cloudflare Worker that serves the public "members only" 503 page at home.emcmyk.fyi.
+# Cloudflare Worker that serves the public "members only" 403 page at home.emcmyk.fyi.
 # Deployed by Workers Builds from this folder on every push to main.
 name = "home-503"
 main = "src/worker.js"
