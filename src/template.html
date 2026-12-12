@@ -189,6 +189,7 @@ form.ln{margin-top:.4em;align-items:center;min-height:44px}
 {
 // ================= site content: edit these =================
 const ASCII_URL = '/ascii/';
+const PROMPT_URL = 'https://ascii.home.emcmyk.fyi/';   // prompt mode: my devices only, waitlist for everyone else
 const PLAN = 'artist and home lab tinkerer in philly. builds most of what\'s here with ai.';
 const ABOUT = 'ed mcveigh. artist by trade, tinkerer since the family computer.\ni paint and draw, run a home lab of small machines, and build\ntools with ai, mostly to see what works and what breaks.\nthis site is where those experiments live.';
 // Each project becomes ~/projects/<name>/README.md. url '' = no public link yet.
@@ -196,7 +197,7 @@ const PROJECTS = [
   { name: 'ascii', title: 'ascii_art.gen', blurb: 'text to ascii art, 300+ fonts', url: ASCII_URL,
     what: 'Type some text, pick a font, and copy the result as plain text or a code block that keeps its shape in Discord, Slack and GitHub.',
     how: ['Built with Claude in one conversation', 'Uses the open-source figlet.js library with 300+ fonts', 'Everything lives in a single HTML file, so it works offline'],
-    status: 'Text works. Next up: image files to ASCII, then a text prompt to an ASCII picture.' },
+    status: 'Text works. Prompt mode (type a prompt, get an ASCII picture) runs on my home server for my own devices, with a waitlist for everyone else: run imagine. Next up: image files to ASCII.' },
   { name: 'band-poll', title: 'band-poll', blurb: 'practice scheduler for my band', url: '',
     what: 'A small poll site where everyone in the band marks which days work, so picking a practice night takes one link instead of a group chat.',
     how: ['Built with Claude', 'Self-hosted on Cloudflare'], status: 'In use.' },
@@ -450,6 +451,7 @@ const MAN = {
   ls: 'list directory contents (-a hidden, -l long)', cd: 'change directory', pwd: 'print working directory',
   cat: 'print a file, or open a README', tree: 'show the directory tree', open: 'launch a project',
   figlet: 'big ascii letters (-f font, -l list fonts)', ascii: 'open the full ascii art generator',
+  imagine: 'prompt to ascii picture (home server, waitlist for now)',
   cowsay: 'a cow says something', fortune: 'a random saying', neofetch: 'system info',
   theme: 'switch colors: amber, green, ice', cal: 'this month\'s calendar', date: 'current date and time',
   uptime: 'how long this session has been up', uname: 'system name (-a for all)', whoami: 'current user',
@@ -459,7 +461,7 @@ const MAN = {
   sl: 'you meant ls. probably.', cmatrix: 'follow the white rabbit', reboot: 'restart the terminal',
   exit: 'log out and power off', finger: 'user info', hostname: 'system host name', help: 'list commands',
 };
-const HELP_LIST = ['ls', 'cd', 'pwd', 'cat', 'tree', 'open', 'figlet', 'ascii', 'cowsay', 'fortune', 'neofetch', 'theme',
+const HELP_LIST = ['ls', 'cd', 'pwd', 'cat', 'tree', 'open', 'figlet', 'ascii', 'imagine', 'cowsay', 'fortune', 'neofetch', 'theme',
   'cal', 'date', 'uptime', 'uname', 'ps', 'ping', 'echo', 'history', 'man', 'clear', 'sl', 'cmatrix', 'reboot', 'exit'];
 const NEEDS_ARG = new Set(['cd', 'cat', 'open', 'figlet', 'cowsay', 'theme', 'ping', 'echo', 'man']);
 
@@ -638,6 +640,7 @@ const runOne = (seg, raw) => {
       if (!p.url) return dimL(`${esc(p.name)} has no public link yet. cat ~/projects/${esc(p.name)}/README.md to read about it`);
       go(raw, p.name, p.url); return null;
     }
+    case 'imagine': { go(raw, 'imagine', PROMPT_URL); return null; }
     case 'figlet': case 'banner': case 'toilet': {
       if (!fig) return dimL('figlet: not available');
       if (args[0] === '-l') return line(FONT_NAMES.map(f => f.toLowerCase().replace(/ /g, '-')).join('\n'));

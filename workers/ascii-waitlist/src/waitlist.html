@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>waitlist | ascii_art.gen prompt mode</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Major+Mono+Display&family=Source+Code+Pro:wght@300;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly "not yet" from a home server
+   IDEA: the same locked-terminal look as home.emcmyk.fyi, but with a way in later: a waitlist
+   No scripts on this page. The form posts to /join and the Worker answers with this page again. */
+:root{
+  color-scheme:dark;
+  --fg:#FFB200; --bg:#232222;
+  --dim:color-mix(in srgb,var(--fg) 58%,transparent);
+  --faint:color-mix(in srgb,var(--fg) 32%,transparent);
+  --glow:color-mix(in srgb,var(--fg) 35%,transparent);
+  --fringe:-1.4px 0 rgba(255,40,40,.55),1.4px 0 rgba(40,255,90,.45),0 0 6px var(--glow);
+  --mono:"Source Code Pro",ui-monospace,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:300 clamp(14px,1.2vw,17px)/1.5 var(--mono);
+  text-shadow:var(--fringe);overflow-x:clip;letter-spacing:.02em}
+a{color:inherit}
+.screen{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;padding:clamp(14px,2.6vw,40px) clamp(16px,2.2vw,32px)}
+.logo{font:400 clamp(30px,3.4vw,48px)/1 "Major Mono Display",var(--mono);margin:0;letter-spacing:.02em;text-decoration:none;display:inline-block}
+main{flex:1;display:flex;align-items:center;justify-content:center;padding-block:clamp(10px,3vh,40px)}
+fieldset{width:min(100%,68ch);border:1.5px solid var(--fg);margin:0;padding:clamp(12px,2vw,26px) clamp(12px,3vw,40px) clamp(14px,2vw,26px);
+  box-shadow:0 0 10px color-mix(in srgb,var(--fg) 18%,transparent),inset 0 0 10px color-mix(in srgb,var(--fg) 8%,transparent)}
+legend{font-weight:600;font-size:1.3em;padding:0 .3em;margin-left:-.2em;line-height:1}
+p{margin:0 0 .8em}
+.ln{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dim{color:var(--dim)}
+pre.art{margin:.2em 0 .9em;font:inherit;font-size:clamp(9px,1.6vw,15px);line-height:1.05;white-space:pre;overflow:hidden;user-select:none}
+.deny{color:#ff5a4a;text-shadow:-1.4px 0 rgba(255,40,40,.55),1.4px 0 rgba(40,255,90,.3),0 0 8px rgba(255,80,60,.5);font-weight:600}
+form{display:grid;gap:.6em;margin:.2em 0 .6em;border-top:1px dashed var(--faint);padding-top:.8em}
+label{font-weight:600}
+.row{display:flex;gap:.6em;flex-wrap:wrap}
+input[type=email]{flex:1 1 22ch;min-height:44px;background:transparent;border:1.5px solid var(--faint);color:var(--fg);
+  font:inherit;font-size:max(16px,1em);text-shadow:inherit;padding:.3em .6em;caret-color:var(--fg);letter-spacing:inherit}
+input[type=email]::placeholder{color:var(--faint)}
+input[type=email]:focus{outline:none;border-color:var(--fg)}
+button{min-height:44px;border:1.5px solid var(--fg);background:var(--fg);color:var(--bg);font:600 1em var(--mono);padding:.2em 1.1em;cursor:pointer;letter-spacing:inherit}
+button:hover,button:focus-visible{filter:brightness(1.1);outline:none}
+.trap{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.msg{min-height:1.5em;margin:.2em 0 .6em}
+.msg[data-state="ok"]{color:#7dff9a;text-shadow:0 0 6px rgba(125,255,154,.4)}
+.msg[data-state="err"]{color:#ff5a4a;text-shadow:0 0 6px rgba(255,90,74,.4)}
+.small{font-size:.85em}
+.acts{display:flex;flex-wrap:wrap;gap:.6em 1em;margin-top:.4em}
+.acts a{border:1.5px solid var(--fg);padding:.2em .9em;text-decoration:none;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.acts a:hover,.acts a:focus-visible{background:var(--fg);color:var(--bg);text-shadow:none;outline:none}
+.crt{position:fixed;inset:0;pointer-events:none;z-index:9}
+.crt::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(to bottom,rgba(0,0,0,.28) 0 1px,transparent 1px 3px)}
+.crt::after{content:"";position:absolute;left:0;right:0;height:22vh;top:-25vh;
+  background:linear-gradient(to bottom,transparent,rgba(255,255,255,.04) 45%,rgba(255,255,255,.06) 50%,transparent);animation:roll 5s linear infinite}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:8;background:radial-gradient(ellipse at center,transparent 50%,rgba(0,0,0,.5) 100%)}
+@keyframes roll{to{transform:translateY(160vh)}}
+@media (prefers-reduced-motion:reduce){.crt::after{animation:none;display:none}}
+@media (max-width:600px){body{font-size:14px}fieldset{padding-inline:12px}}
+</style>
+</head>
+<body>
+<div class="screen">
+  <header><a class="logo" href="https://emcmyk.fyi/" aria-label="emcmyk.fyi">EmcmYk</a></header>
+  <main>
+    <fieldset>
+      <legend>ascii_art.gen --prompt</legend>
+      <p class="ln dim">guest@internet:~$ imagine "a cat on a stack of books"</p>
+<pre class="art" aria-hidden="true">  _ __   ___ | |_   _   _  ___| |_
+ | '_ \ / _ \| __| | | | |/ _ \ __|
+ | | | | (_) | |_  | |_| |  __/ |_
+ |_| |_|\___/ \__|  \__, |\___|\__|
+                    |___/</pre>
+      <p class="deny">members only, for now</p>
+      <p>Prompt mode draws a picture from your words on a home server, then turns it into ASCII art. That server is small, so it only answers my own devices right now.</p>
+      <p>Leave your email and I'll let you know when it opens up.</p>
+      <form method="post" action="/join">
+        <label for="email">your email</label>
+        <div class="row">
+          <input id="email" name="email" type="email" required maxlength="254" autocomplete="email" placeholder="you@example.com">
+          <button type="submit">join the waitlist</button>
+        </div>
+        <div class="trap" aria-hidden="true"><label for="website">Leave this empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <input type="hidden" name="t" value="{{TOKEN}}">
+      </form>
+      <p class="msg" role="status" data-state="{{STATE}}">{{MESSAGE}}</p>
+      <p class="small dim">One email when it opens. Your address isn't shared or used for anything else.</p>
+      <div class="acts"><a href="https://emcmyk.fyi/ascii/">try text mode now -&gt;</a></div>
+    </fieldset>
+  </main>
+</div>
+<div class="vig"></div><div class="crt"></div>
+</body>
+</html>
