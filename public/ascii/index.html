@@ -34,6 +34,8 @@
   nav { display: flex; gap: 4px; background: var(--panel); padding: 3px; border-radius: 9px; border: 1px solid var(--line); }
   nav button { border: 0; background: none; color: var(--muted); padding: 6px 12px; border-radius: 6px; font: inherit; cursor: default; display: flex; gap: 6px; align-items: center; }
   nav button.on { background: var(--panel2); color: var(--text); }
+  nav a { color: var(--muted); padding: 6px 12px; border-radius: 6px; text-decoration: none; display: flex; gap: 6px; align-items: center; }
+  nav a:hover { color: var(--text); }
   nav .soon { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; padding: 1px 5px; border-radius: 4px; background: var(--soon); color: var(--muted); }
 
   main { display: grid; grid-template-columns: 330px 1fr; gap: 18px; padding: 18px 22px 28px; align-items: start; }
@@ -121,6 +123,7 @@
   .logo .tool { color: var(--muted); font-weight: 300; }
   nav { background: none; border: 1.5px solid var(--line); }
   nav button { font-family: var(--mono); color: var(--muted); }
+  nav a { font-family: var(--mono); border-radius: 0; }
   nav button.on { background: var(--accent); color: var(--accent-ink); text-shadow: none; font-weight: 600; }
   .panel, .screen, .sheet { border: 1.5px solid var(--accent); box-shadow: 0 0 10px rgba(255,178,0,.18), inset 0 0 10px rgba(255,178,0,.08); }
   .lab { text-transform: none; letter-spacing: .02em; font-weight: 600; font-size: 13px; color: var(--text); }
@@ -162,7 +165,7 @@
   <nav aria-label="Modes">
     <button class="on" aria-current="page">Text</button>
     <button disabled title="Coming in a later version">Image <span class="soon">soon</span></button>
-    <button disabled title="Coming in a later version">Prompt <span class="soon">soon</span></button>
+    <a href="https://ascii.home.emcmyk.fyi/" title="Runs on my home server. Open to my own devices for now, with a waitlist for everyone else.">Prompt <span class="soon">waitlist</span></a>
   </nav>
 </header>
 
@@ -261,7 +264,7 @@
     <div class="toolbar">
       <span class="stats" id="stats"></span>
       <span class="spacer"></span>
-      <span class="roadmap"><b>Next up:</b> image files to ASCII, then text prompt to ASCII picture.</span>
+      <span class="roadmap"><b>Next up:</b> image files to ASCII. Prompt mode is open on my own devices, with a waitlist for everyone else.</span>
     </div>
   </section>
 </main>

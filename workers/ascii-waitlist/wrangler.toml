@@ -1,0 +1,21 @@
+name = "ascii-waitlist"
+main = "src/worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+routes = [
+  { pattern = "ascii.home.emcmyk.fyi", custom_domain = true }
+]
+
+# The waitlist emails live in this D1 database. No database_id on purpose:
+# wrangler 4.45+ creates the database on the first deploy and fills it in.
+# If the deploy says it needs an id, create a D1 database named ascii-waitlist
+# in the dashboard and add a line here: database_id = "<the id it shows>"
+[[d1_databases]]
+binding = "DB"
+database_name = "ascii-waitlist"
+
+[[rules]]
+type = "Text"
+globs = ["**/*.html"]
+fallthrough = true
