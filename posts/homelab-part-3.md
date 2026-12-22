@@ -1,4 +1,4 @@
-<!-- date: 2026-12-22 -->
+<!-- date: 2026-12-29 -->
 # Home lab, part 3: the Pi as a router, with bridge mode, a USB adapter and the old router demoted to Wi-Fi
 
 ## Why the Pi became the router

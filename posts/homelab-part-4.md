@@ -1,4 +1,4 @@
-<!-- date: 2026-12-22 -->
+<!-- date: 2027-01-05 -->
 # Home lab, part 4: Private HTTPS names with Caddy and Tailscale
 
 ## Too many numbers
