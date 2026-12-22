@@ -67,8 +67,6 @@ network_mode: host
 
 **ntopng didn't know what "home" was.** It warned that local networks weren't configured. The fix was telling it which addresses are mine. That also turned on extra checks for my own devices.
 
-**My browser couldn't reach the Pi.** Brave gave me an "address unreachable" error, but the Pi was fine. It was a Mac privacy setting. Brave needed permission under Privacy & Security, then Local Network.
-
 **I got an alert for a link I never opened.** I traced it to an email that came in overnight. The surprising part is that I hadn't opened the email either. It was a tracking link, and my email was preloading links and images on its own. I changed my email settings so it doesn't do that anymore.
 
 ## What it still couldn't see
