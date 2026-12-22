@@ -83,4 +83,4 @@ Now there are two answers to the same name. On my tailnet, a local DNS record in
 
 I type a short name and get the right app, with a real lock icon, on my phone or Mac, at home or away. Nobody outside my tailnet can reach any of it. And I don't keep a list of port numbers anymore.
 
-Next up, after a week off for the holidays: the nuc, with its Docker apps, automatic updates and backups.
+Next week: the nuc, with its Docker apps, automatic updates and backups.
